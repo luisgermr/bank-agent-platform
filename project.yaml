@@ -1,0 +1,84 @@
+schema_version: 1
+workflow_id: product-delivery
+agent_instructions:
+  - CLAUDE.md
+project:
+  id: bank-agent-platform
+  name: Bank Agent Platform
+  has_ui: false
+  has_design: false
+approvals:
+  contract_approval: human
+delivery:
+  commit: auto
+  push: auto
+agents:
+  architect:
+    role: software-architect
+    stack: Python 3.12, ports & adapters, LangGraph, Pydantic AI, LangChain, FastAPI, gRPC, OpenTelemetry
+  contract-reviewer:
+    role: contract-reviewer
+    tools:
+      - Read
+      - Grep
+      - Glob
+  dev-app:
+    role: dev-backend
+    repository: app
+    standards: docs/standards/app.md
+    model: sonnet
+    stack: Python 3.12 con uv, tipado estricto (mypy), ruff, pytest; FastAPI, gRPC, LangGraph, Pydantic AI, LangChain; cliente C# (.NET 8) generado desde .proto
+    tools:
+      - Read
+      - Edit
+      - Write
+      - Bash
+  verifier:
+    role: verifier
+  reviewer:
+    role: adversarial-reviewer
+repositories:
+  app:
+    path: .
+    agent_instructions:
+      - CLAUDE.md
+    sources:
+      - CLAUDE.md
+      - README.md
+      - project.yaml
+      - .gitignore
+      - docs
+      - scripts
+artifacts:
+  idea: docs/idea.md
+  prd: docs/prd.md
+  requirements: docs/requirements.md
+  architecture: docs/architecture.md
+  standards: docs/standards/
+  contract: docs/stories/{story}/contract.md
+  tasks: docs/stories/{story}/tasks.md
+  implementation: docs/stories/{story}/implementation.md
+  release: docs/release.md
+  operation: docs/operation.md
+targets:
+  verify:
+    repository: app
+    cwd: .
+    argv:
+      - node
+      - scripts/factory-target.js
+      - verify
+  integration_check:
+    repository: app
+    cwd: .
+    argv:
+      - node
+      - scripts/factory-target.js
+      - integration_check
+  build:
+    repository: app
+    cwd: .
+    argv:
+      - node
+      - scripts/factory-target.js
+      - build
