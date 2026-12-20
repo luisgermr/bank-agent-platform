@@ -1,0 +1,140 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bank-agent"
+version = "0.1.0"
+description = "Agente de atención bancaria ficticio: RAG sobre productos y procedimientos, servido por REST."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "pydantic-ai-slim[openai]>=1.107.7,<2",
+  "openai>=2.29,<3",
+  "langchain-text-splitters>=0.3",
+  "numpy>=2.0",
+  "logfire[fastapi]>=3.0",
+]
+
+[project.scripts]
+bank-agent = "bank_agent.bootstrap.entrypoint:main"
+
+[dependency-groups]
+dev = [
+  "pydantic-evals>=1.107.7,<2",
+  "ruff",
+  "mypy",
+  "pytest",
+  "pytest-asyncio",
+  "pytest-socket",
+  "pytest-cov",
+  "httpx",
+  "import-linter",
+  "detect-secrets",
+  "pip-audit",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bank_agent"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "evals"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607", "RUF001", "RUF002", "RUF003"]
+"evals/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "evals"]
+mypy_path = ["src"]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["langchain_text_splitters.*", "yaml"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src", "."]
+addopts = "--allow-hosts=127.0.0.1,::1 -p no:cacheprovider"
+markers = [
+  "real_time: la única prueba con tiempo real (LIM-1)",
+]
+
+[tool.coverage.run]
+source = ["bank_agent"]
+
+[tool.importlinter]
+root_package = "bank_agent"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas: bootstrap -> adapters -> application -> domain"
+type = "layers"
+layers = [
+  "bank_agent.bootstrap",
+  "bank_agent.adapters",
+  "bank_agent.application",
+  "bank_agent.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Dominio y aplicacion sin frameworks (RST-001)"
+type = "forbidden"
+source_modules = ["bank_agent.domain", "bank_agent.application"]
+forbidden_modules = [
+  "fastapi",
+  "starlette",
+  "pydantic",
+  "pydantic_ai",
+  "pydantic_evals",
+  "pydantic_settings",
+  "langchain_core",
+  "langchain_text_splitters",
+  "langchain",
+  "langgraph",
+  "openai",
+  "logfire",
+  "opentelemetry",
+  "numpy",
+  "sqlite3",
+  "uvicorn",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Adaptadores de entrada y salida independientes"
+type = "independence"
+modules = [
+  "bank_agent.adapters.inbound",
+  "bank_agent.adapters.outbound",
+]
+
+[[tool.importlinter.contracts]]
+name = "Subpaquetes de salida independientes"
+type = "independence"
+modules = [
+  "bank_agent.adapters.outbound.models",
+  "bank_agent.adapters.outbound.vectorstore",
+  "bank_agent.adapters.outbound.knowledge_base",
+  "bank_agent.adapters.outbound.telemetry",
+  "bank_agent.adapters.outbound.clock",
+]
+
+[tool.uv]
+# Suelo de seguridad de OpenTelemetry (ADR-15, estandares v0.2): las versiones anteriores a 1.45.2
+# tienen vulnerabilidades conocidas y pip-audit las rechaza. Sin tope: el resto lo resuelve logfire.
+constraint-dependencies = ["opentelemetry-api>=1.45.2", "opentelemetry-sdk>=1.45.2"]

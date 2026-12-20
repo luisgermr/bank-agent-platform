@@ -138,9 +138,10 @@ Un producto con un único `requirements.md`: los IDs llevan prefijo por capacida
 ### NFR-003 — Documentación operativa
 
 - Estado y fuente: propuesto; PRD §11.
-- Condición y umbral medible: `docs/operation.md` explica cómo indexar, arrancar, elegir proveedor, ajustar k, umbral y límites, y leer la traza.
-- Método de medición/verificación: seguir el documento en limpio con el modelo falso y obtener una respuesta con fuentes.
+- Condición y umbral medible: `README.md` explica cómo indexar, arrancar, elegir proveedor, ajustar k, umbral y límites, y leer la traza. `docs/operation.md` se deriva de él en el flujo product-release.
+- Método de medición/verificación: seguir `README.md` en limpio con el modelo falso (`fake`) y obtener una respuesta `answered` con fuentes.
 - Alcance/dependencias: REQ-RAG-002, REQ-PLT-001..004.
+- Historia: modificado por HU-001 (2026-12-20, DP-07 aprobada por Luis).
 
 ## Restricciones e interfaces
 
@@ -152,7 +153,7 @@ Un producto con un único `requirements.md`: los IDs llevan prefijo por capacida
 
 | ID | Historia/capacidad | Requisitos vinculados | Estado |
 |---|---|---|---|
-| HU-001 | C1 — Preguntas sobre productos y procedimientos con RAG, por REST | REQ-RAG-001..006, REQ-PLT-001..005, NFR-001..003, RST-001 | propuesta |
+| HU-001 | C1 — Preguntas sobre productos y procedimientos con RAG, por REST | REQ-RAG-001..006, REQ-PLT-001..005, NFR-001..003, RST-001 | done (cerrada 2026-12-20, run 9cd6d232) |
 
 **HU-001 — Preguntas sobre productos con RAG**
 

@@ -26,3 +26,6 @@ obj/
 
 # Registro de sesiones (local)
 work-logs/
+
+# Datos generados (índices e informes)
+var/

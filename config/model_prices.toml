@@ -1,0 +1,22 @@
+# Precios en USD por millón de tokens, por `model_id`.
+# Los modelos `fake-*` tienen precios FICTICIOS distintos de cero para que el límite de costo
+# sea comprobable sin red. Los de OpenAI son los publicados en la fecha de revisión: revisarlos
+# antes de fiarse del límite de costo (actualizar esta tabla es operación, no código).
+# Los importes son cadenas para evitar errores de coma flotante (se leen como Decimal).
+reviewed = "2026-12-07"
+
+[models."fake-chat-v1"]
+input_per_million = "1.00"
+output_per_million = "2.00"
+
+[models."fake-hashing-512-v1"]
+input_per_million = "0.10"
+output_per_million = "0.00"
+
+[models."gpt-4o-mini"]
+input_per_million = "0.15"
+output_per_million = "0.60"
+
+[models."text-embedding-3-small"]
+input_per_million = "0.02"
+output_per_million = "0.00"

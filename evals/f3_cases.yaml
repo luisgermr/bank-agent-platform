@@ -1,0 +1,18 @@
+# Casos de evaluación F3: pregunta -> fuente esperada. No se modifican para aprobar (contrato).
+# Casos 13-15: sin información (expected: null).
+cases:
+  - {id: 1, question: "¿Cómo bloqueo mi tarjeta si me la roban?", expected: {document_id: bloqueo-tarjeta, section: "Pasos para bloquear"}}
+  - {id: 2, question: "¿Cuánto cuesta el mantenimiento de la cuenta sueldo?", expected: {document_id: comisiones, section: "Cuenta Sueldo"}}
+  - {id: 3, question: "¿Qué requisitos necesito para un préstamo personal?", expected: {document_id: prestamo-personal, section: "Requisitos"}}
+  - {id: 4, question: "¿En qué horario atiende la banca telefónica?", expected: {document_id: horarios, section: "Banca telefónica"}}
+  - {id: 5, question: "¿Cómo abro un reclamo?", expected: {document_id: reclamos, section: "Cómo presentar un reclamo"}}
+  - {id: 6, question: "¿Cuántos días tarda la respuesta a un reclamo?", expected: {document_id: reclamos, section: "Plazos de respuesta"}}
+  - {id: 7, question: "¿Puedo usar mi tarjeta de débito en el extranjero?", expected: {document_id: tarjeta-debito, section: "Compras en el extranjero"}}
+  - {id: 8, question: "¿Cuál es la tasa de interés de la cuenta de ahorros?", expected: {document_id: cuenta-ahorros, section: "Tasa de interés"}}
+  - {id: 9, question: "¿Qué beneficios de viaje tiene la tarjeta oro?", expected: {document_id: tarjeta-credito-oro, section: "Beneficios de viaje"}}
+  - {id: 10, question: "¿Qué cuota inicial pide el préstamo vehicular?", expected: {document_id: prestamo-vehicular, section: "Cuota inicial"}}
+  - {id: 11, question: "¿Tienen seguro de desgravamen en el préstamo personal?", expected: {document_id: prestamo-personal, section: "Seguro de desgravamen"}}
+  - {id: 12, question: "¿Cuál es el saldo mínimo de la cuenta de ahorros?", expected: {document_id: cuenta-ahorros, section: "Qué es"}}
+  - {id: 13, question: "¿Tienen seguro de mascotas?", expected: null}
+  - {id: 14, question: "¿Ofrecen créditos hipotecarios?", expected: null}
+  - {id: 15, question: "¿Puedo invertir en criptomonedas con el banco?", expected: null}
