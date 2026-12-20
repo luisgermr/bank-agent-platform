@@ -1,8 +1,8 @@
 # PRD — Bank Agent Platform
 
-Estado: aprobado por Luis (2026-11-17)
+Estado: aprobado por Luis (2026-11-17); v0.2 con el orden de cortes cambiado por Luis (2026-12-07)
 
-Versión: 0.1 · Fecha: 2026-11-17 · Responsable de producto: Luis (redacta el Lead)
+Versión: 0.2 · Fecha: 2026-12-07 · Responsable de producto: Luis (redacta el Lead)
 
 Fuente: [idea aprobada](idea.md) (Luis, 2026-11-17).
 
@@ -34,7 +34,7 @@ Componente de referencia, público y con datos ficticios, que empaqueta un agent
 | OBJ-02 | Cambiar de proveedor de modelo es configuración | Misma suite de escenarios en verde con al menos dos proveedores, sin cambio de código | No existe | Desde C1 con modelo falso + un proveedor real (ver DEC-01) |
 | OBJ-03 | La suite es determinista | Suite completa en CI sin red ni modelo real, verde dos veces seguidas | No existe | Desde C1 |
 | OBJ-04 | Cada respuesta es observable | 100 % de respuestas con traza que incluye latencia, tokens y costo estimado | No existe | Desde C1 |
-| OBJ-06 | La calidad de las respuestas se mide, no se supone | Suite de casos de evaluación con Pydantic Evals por flujo (F1–F3); en CI contra el modelo falso, y manual contra OpenAI con informe de puntuación | No existe | Desde C1 para F1; cada corte añade sus casos |
+| OBJ-06 | La calidad de las respuestas se mide, no se supone | Suite de casos de evaluación con Pydantic Evals por flujo (F1–F3); en CI contra el modelo falso, y manual contra OpenAI con informe de puntuación (en RAG, también la calidad de la recuperación: si el top-k contiene la fuente correcta) | No existe | Desde C1 para F3; cada corte añade sus casos |
 | OBJ-05 | Los fallos del proveedor no se propagan sin control | Escenarios de timeout, error y límite de costo terminan en respuesta degradada definida | No existe | C4 |
 
 Son objetivos de un proyecto de portafolio; ninguna fecha está comprometida.
@@ -113,7 +113,7 @@ Son objetivos de un proyecto de portafolio; ninguna fecha está comprometida.
 | ID | Pregunta | Alternativas e impacto | Responsable | Estado |
 |---|---|---|---|---|
 | DEC-01 | ¿Qué proveedores reales de modelo se usan? | (a) Azure OpenAI: alineado con la vacante, requiere suscripción. (b) Modelo local con Ollama (p. ej. Qwen pequeño): gratis, sin cuenta, corre en la laptop, más lento. (c) Otro proveedor por API con clave propia. Recomendado: modelo falso + Ollama ya; Azure como segundo real cuando haya suscripción | Luis | decidido 2026-11-17: (c) API de OpenAI con clave de Luis (variable de entorno), pago por uso; prepara el paso a Azure OpenAI, que sigue aplazado |
-| DEC-02 | Primer corte y orden de capacidades | Recomendado: C1 consulta de movimientos/saldo por REST con modelo falso, un proveedor real, límites y traza; C2 reclamo con confirmación; C3 RAG de productos; C4 resiliencia completa (circuit breaker, fallback, caché semántica, rate limits); C5 gRPC, SDK Python semver y cliente C# | Luis | decidido 2026-11-17: orden recomendado; HU-001 = C1 |
+| DEC-02 | Primer corte y orden de capacidades | C1 preguntas de productos y procedimientos con RAG (F3) por REST, con modelo falso, un proveedor real, límites y traza; C2 consulta de movimientos/saldo (F1); C3 reclamo con confirmación (F2); C4 resiliencia completa (circuit breaker, fallback, caché semántica, rate limits); C5 gRPC, SDK Python semver y cliente C# | Luis | decidido 2026-12-07: RAG primero, para aprender RAG/top-k de cara a la mentoría; HU-001 = C1 (RAG). Sustituye el orden del 2026-11-17 (C1 consulta, C2 reclamo, C3 RAG) |
 | DEC-03 | ¿Dónde se visualiza la telemetría? | Decidido 2026-11-17 (Luis): Pydantic Logfire, alimentado por la instrumentación OpenTelemetry de Pydantic AI; la instrumentación sigue siendo OpenTelemetry estándar, así que otro destino es configuración | Luis | decidido |
 | DEC-04 | ¿Cómo se evalúa la calidad del agente? | Decidido 2026-11-17 (Luis): Pydantic Evals, con casos por flujo; las corridas contra el modelo real consumen la clave de OpenAI | Luis | decidido |
 
@@ -132,3 +132,4 @@ La especificación detallada vive en `requirements.md`, con IDs estables y crite
 | Versión | Fecha | Cambio | Autor/revisor |
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Borrador inicial desde la idea aprobada; aprobado | Lead / Luis |
+| 0.2 | 2026-12-07 | DEC-02: RAG (F3) pasa a ser el primer corte y HU-001; OBJ-06 empieza por F3 | Lead / Luis |
