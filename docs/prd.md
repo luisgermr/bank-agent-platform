@@ -124,7 +124,7 @@ La especificación detallada vive en `requirements.md`, con IDs estables y crite
 ## 11. Lanzamiento y operación
 
 - Restricciones de lanzamiento: repositorio público; sin despliegue productivo; cada corte se publica al cerrarse su historia.
-- Soporte/operación: documentación operativa en el repo (`docs/operation.md`) desde el primer corte.
+- Soporte/operación: guía de operación en `README.md` desde el primer corte; `docs/operation.md` se deriva de ella al preparar el release (DP-07 de HU-001, aprobada por Luis el 2026-12-20).
 - Privacidad, seguridad o cumplimiento relevantes: solo datos ficticios; ninguna clave ni secreto en el repositorio; las claves de proveedores se leen del entorno.
 
 ## 12. Historial
