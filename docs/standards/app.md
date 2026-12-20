@@ -1,6 +1,6 @@
 # Estándares técnicos — app
 
-Estado: borrador · Versión: 0.1 · Fecha: 2026-12-07
+Estado: aprobada por Luis el 2026-12-20 (versión 0.2, ARQ-001) · Versión: 0.2 · Fecha: 2026-12-20
 
 <!-- Dominio: servicio Python del repositorio app (dominio, aplicación, adaptadores, CLI y evaluaciones). La estructura, los puertos, los flujos y las decisiones están en docs/architecture.md; aquí solo las reglas para escribir el código. Se cambian con la arquitectura (architecture-change), con revisión y aprobación de Luis. -->
 
@@ -14,15 +14,15 @@ Rangos en `pyproject.toml`; versiones exactas fijadas en `uv.lock` (versionado).
 | uv | ≥ 0.5 | `README.md` / `docs/operation.md` (requisito de entorno) |
 | FastAPI + uvicorn | FastAPI ≥ 0.115, uvicorn ≥ 0.30 | `pyproject.toml`, `uv.lock` |
 | Pydantic / pydantic-settings | ≥ 2.8 / ≥ 2.4 | `pyproject.toml`, `uv.lock` |
-| Pydantic AI | `pydantic-ai-slim[openai]` ≥ 1.0, < 2 | `pyproject.toml`, `uv.lock` |
-| Pydantic Evals | `pydantic-evals` misma versión menor que Pydantic AI | `pyproject.toml` (grupo `dev`), `uv.lock` |
-| OpenAI SDK | `openai` ≥ 1.40, < 2 (arrastrado por Pydantic AI; declarado explícito porque `OpenAIEmbedder` lo importa) | `pyproject.toml`, `uv.lock` |
+| Pydantic AI | `pydantic-ai-slim[openai]` ≥ 1.107.7, < 2 (primera 1.x sin vulnerabilidades conocidas; ADR-15) | `pyproject.toml`, `uv.lock` |
+| Pydantic Evals | `pydantic-evals` ≥ 1.107.7, < 2, la misma versión exacta que Pydantic AI (cada versión fija `pydantic-ai-slim==` la suya) | `pyproject.toml` (grupo `dev`), `uv.lock` |
+| OpenAI SDK | `openai` ≥ 2.29, < 3 (mínimo que exige el extra `openai` de Pydantic AI 1.107.x; 3.x cambia `httpx` por `httpx2`; declarado explícito porque `OpenAIEmbedder` lo importa) | `pyproject.toml`, `uv.lock` |
 | LangChain | `langchain-text-splitters` ≥ 0.3 (solo esta pieza en C1) | `pyproject.toml`, `uv.lock` |
 | numpy | ≥ 2.0 | `pyproject.toml`, `uv.lock` |
-| Logfire / OpenTelemetry | `logfire[fastapi]` ≥ 3.0; `opentelemetry-api` y `-sdk` según resuelva logfire | `pyproject.toml`, `uv.lock` |
+| Logfire / OpenTelemetry | `logfire[fastapi]` ≥ 3.0; `opentelemetry-api` y `opentelemetry-sdk` ≥ 1.45.2 y sin tope, como suelo de seguridad en `[tool.uv] constraint-dependencies` (el resto, según resuelva logfire) | `pyproject.toml`, `uv.lock` |
 | Herramientas de desarrollo | ruff, mypy, pytest, pytest-asyncio, pytest-socket, httpx, import-linter, detect-secrets, pip-audit | `pyproject.toml` (grupo `dev`), `uv.lock` |
 
-Añadir una dependencia de ejecución exige decirlo en el contrato de la historia; LangGraph y gRPC no entran hasta que una historia los necesite.
+Añadir una dependencia de ejecución exige decirlo en el contrato de la historia; LangGraph y gRPC no entran hasta que una historia los necesite. Los topes y suelos de esta tabla solo cambian o se retiran con `architecture-change`. Un tope o suelo que no está en la tabla (p. ej. en `[tool.uv] constraint-dependencies`) lleva su motivo en un comentario junto a él.
 
 ## Convenciones de código
 
@@ -85,6 +85,8 @@ var/                              índices e informes generados (no versionado; 
 - Validación de entradas: en el borde HTTP con los modelos Pydantic (tipos, longitudes, patrón, campos extra prohibidos) y en la CLI con `argparse`; el dominio recibe valores ya válidos y vuelve a comprobar invariantes baratas en sus constructores. La salida del modelo se valida con su esquema de salida y las citas contra lo recuperado.
 - Secretos y configuración: solo variables de entorno leídas por `bootstrap.Settings`; secretos tipados como `SecretStr`; `.env` ignorado por git y `.env.example` con todas las variables y sin valores secretos. Un error de configuración nombra la variable y nunca imprime su valor.
 - Datos sensibles: todo dato es ficticio (RN-05); aun así, el código trata `customer_id` y el texto conversacional como datos personales (no se registran por defecto). Ningún nombre de entidad o persona real en `data/kb` ni en fixtures.
+- Auditoría de dependencias: una vulnerabilidad conocida sin versión corregida publicada no se excluye de la auditoría: se trata con un `architecture-change` (ADR-15).
+- Paquetes transitivos nuevos: la historia que cambia `uv.lock` lista, en su contrato o en la evidencia de `build`, cada paquete transitivo que entra nuevo en el lock con su atestación de PyPI (sí/no y publicador) y el número de versiones publicadas. Un paquete sin atestación de PyPI va a decisión de Luis antes de fijar el lock.
 
 ## Pruebas
 
@@ -99,10 +101,11 @@ var/                              índices e informes generados (no versionado; 
 | Calidad F3 | evaluación | Pydantic Evals (`evals/f3.py`) | Proveedor `fake` en CI; `openai` manual | Mínimo de acierto en k fijado por el contrato |
 
 - Reglas: toda prueba corre sin red (`pytest-socket` bloquea sockets salvo `127.0.0.1` en integración); ninguna prueba depende del orden ni del reloj de pared; cada escenario del contrato se nombra en la prueba que lo cubre (ID en el nombre o en el docstring). Cobertura medida con `pytest --cov` y umbral global con `--cov-fail-under=90`.
-- Análisis de seguridad: en `verify`, `ruff` con las reglas `S` (bandit) y `detect-secrets-hook --baseline .secrets.baseline` sobre los archivos versionados; la auditoría de dependencias (`pip-audit`) va en `build` porque necesita red y `verify` debe correr sin ella (NFR-001).
+- Análisis de seguridad: en `verify`, `ruff` con las reglas `S` (bandit) y `detect-secrets-hook --baseline .secrets.baseline` sobre los archivos versionados; la auditoría de dependencias va en el target `build` (especificado en la arquitectura) porque necesita red y `verify` debe correr sin ella (NFR-001).
 
 ## Historial
 
 | Versión | Fecha | Cambio | Responsable/revisor |
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Borrador inicial | Arquitecto / pendiente de revisión y aprobación de Luis |
+| 0.2 | 2026-12-20 | ARQ-001 (ADR-15): `pydantic-ai-slim` y `pydantic-evals` ≥ 1.107.7, < 2; `openai` ≥ 2.29, < 3; OpenTelemetry ≥ 1.45.2 sin tope; regla de topes y suelos; vulnerabilidad sin corrección → `architecture-change`; regla de paquetes transitivos nuevos (atestación de PyPI) | Arquitecto / aprobada por Luis el 2026-12-20 (revisión PASS r3) |
