@@ -53,6 +53,7 @@ artifacts:
   idea: docs/idea.md
   prd: docs/prd.md
   requirements: docs/requirements.md
+  product_backlog: docs/product-backlog.yaml
   architecture: docs/architecture.md
   standards: docs/standards/
   contract: docs/stories/{story}/contract.md
