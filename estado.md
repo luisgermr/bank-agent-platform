@@ -15,7 +15,6 @@ C1 (HU-001, RAG de productos y procedimientos por REST) cerrada el 2026-12-20, r
 ## Pendiente
 - Manual de Luis con sus claves: EVAL-5 (`uv run python -m evals.f3 --provider openai`, calibrar el umbral de openai) y TRC-6 (trazas en Logfire). Nunca en el repo.
 - Revisar la asunción leve del Lead: exportadores OTel en 0.66b3 frente a 0.67b2 de la tabla de DP-06.
-- PRD §11 (línea 127) aún dice `docs/operation.md`: actualizar con el criterio de DP-07 (Lead, fuera de la historia).
 - Menores de la revisión fuera de HU-001: frases de la base que copian preguntas de la evaluación (lo decide Luis), código `http_error` fuera de los estándares, `scripts/factory-target.js` como CommonJS bajo un padre ESM, mensajes `too_short`/`too_long`, colisión de `###` duplicadas.
 
 ## Próximo paso
